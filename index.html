@@ -1,0 +1,1812 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Saturnalia · Acta occulta</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #171c20;
+        color: #f1e4cb;
+        font: 17px system-ui;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        background: #20282b;
+        z-index: 5;
+        padding: 10px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        border-bottom: 1px solid #a68b55;
+      }
+      header strong {
+        margin-right: auto;
+      }
+      main {
+        max-width: 1100px;
+        margin: auto;
+        padding: 20px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia;
+        color: #e8c68a;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 48px);
+        margin: 8px 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        padding: 10px;
+        border: 1px solid #a68b55;
+        border-radius: 7px;
+        min-height: 44px;
+      }
+      button {
+        background: #343e40;
+        color: #f9e6bd;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        background: #655238;
+      }
+      input,
+      select {
+        background: #f3e5c9;
+        color: #30251d;
+        max-width: 100%;
+      }
+      .panel {
+        background: #252e31;
+        border: 1px solid #5b625b;
+        padding: 18px;
+        border-radius: 12px;
+        margin: 12px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .muted {
+        color: #c3b9a6;
+        font-size: 14px;
+      }
+      .scene {
+        position: relative;
+        aspect-ratio: 2/1;
+        border: 1px solid #9a8055;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #5a493a;
+      }
+      .scene svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .spot {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 9%;
+        height: 17%;
+        min-width: 44px;
+        min-height: 44px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        padding: 0;
+      }
+      .spot:focus-visible,
+      .spot:hover,
+      .reveal .spot {
+        border: 2px solid #ffe1a0;
+        background: #ffe1a020;
+      }
+      .spot.seen {
+        border: 1px dashed #e6d3a366;
+      }
+      .paper {
+        background: #e8d5ae;
+        color: #33281f;
+        padding: 16px;
+        border-radius: 5px;
+      }
+      .paper h2 {
+        color: #493521;
+      }
+      .status {
+        border-left: 4px solid #d5b16a;
+        padding: 12px;
+        background: #323d3e;
+        min-height: 50px;
+      }
+      .tile {
+        text-align: left;
+        min-height: 85px;
+      }
+      .flame {
+        animation: flicker 0.7s infinite alternate;
+        transform-box: fill-box;
+        transform-origin: bottom;
+      }
+      @keyframes flicker {
+        to {
+          transform: scale(0.75, 1.15);
+          opacity: 0.65;
+        }
+      }
+      .walker {
+        animation: walk 6s linear forwards;
+      }
+      @keyframes walk {
+        from {
+          transform: translateX(-280px);
+        }
+        to {
+          transform: translateX(300px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+      label {
+        display: block;
+        margin: 10px 0;
+      }
+      p {
+        line-height: 1.5;
+      }
+      button.selected {
+        background: #81643b;
+      }
+      footer {
+        margin-top: 24px;
+        color: #b9ae98;
+        font-size: 13px;
+      }
+      .baggrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .object {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        min-height: 90px;
+        font-size: 14px;
+      }
+      .object b {
+        font-size: 30px;
+        color: #e8c68a;
+      }
+      .combineSlots {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .combineSlots span {
+        padding: 12px;
+        border: 1px dashed #b69a67;
+        min-width: 110px;
+        text-align: center;
+      }
+      .selected {
+        outline: 2px solid #ffdc8d;
+      }
+      .scene {
+        box-shadow: 0 12px 35px #0007;
+      }
+      .bag h2 {
+        margin-top: 0;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: #000a;
+        z-index: 30;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 12px;
+      }
+      .bagwindow {
+        width: min(850px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        background: #20282b;
+        padding: 16px;
+        border: 2px solid #a68b55;
+        border-radius: 12px;
+      }
+      .baghead {
+        position: sticky;
+        top: 0;
+        background: #20282b;
+        z-index: 2;
+        padding: 8px;
+      }
+      .story,
+      .success,
+      .activeItem {
+        padding: 14px;
+        border: 1px solid #bca16c;
+        border-radius: 8px;
+        margin: 12px 0;
+        background: #303d36;
+      }
+      .success {
+        background: #365342;
+        color: #fff4d5;
+      }
+      .narrative {
+        font-family: Georgia;
+        font-style: italic;
+        color: #d9c6a6;
+      }
+      .progress {
+        background: #293b35;
+        border-left: 3px solid #bca16c;
+        padding: 12px;
+      }
+      .progress p {
+        margin: 5px 0;
+      }
+      .story {
+        background: linear-gradient(110deg, #3b3027, #293b35);
+        border-left: 5px solid #d5b16a;
+      }
+      .tile {
+        background: linear-gradient(145deg, #39413d, #272e30);
+        border-bottom: 3px solid #8e7449;
+      }
+      .success {
+        animation: appear 0.35s ease-out;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      body {
+        background: radial-gradient(ellipse at top, #34322c, #171c20 65%);
+      }
+      .paper {
+        box-shadow: inset 0 0 20px #9d784b55;
+      }
+      .panel label input {
+        display: block;
+        margin-top: 5px;
+      }
+      .scene {
+        border: 2px solid #a68b55;
+      }
+      body {
+        background: radial-gradient(ellipse at 50% 0, #39413d 0, #171c20 70%);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 1180px;
+      }
+      header {
+        box-shadow: 0 4px 20px #0005;
+      }
+      h1 {
+        letter-spacing: -0.025em;
+      }
+      .scene {
+        border: 3px solid #ad8b59;
+        box-shadow: 0 12px 35px #0006;
+      }
+      .panel {
+        box-shadow: 0 5px 16px #0003;
+      }
+      .story {
+        border-left: 4px solid #c8a369;
+        padding: 14px;
+        background: #302b27;
+      }
+      .tile {
+        min-height: 84px;
+        text-align: left;
+        padding: 18px;
+        background: linear-gradient(135deg, #514535, #293436);
+        border-color: #9c8055;
+      }
+      .tile:hover {
+        background: #66513a;
+      }
+      .narrative {
+        font-family: Georgia, serif;
+        font-size: 1.15em;
+        color: #e8d5ae;
+      }
+      .scene svg {
+        animation: arrive 0.55s ease-out;
+      }
+      .flame {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: flicker 1.1s alternate infinite;
+      }
+      @keyframes flicker {
+        to {
+          transform: scale(0.8, 1.12);
+          opacity: 0.8;
+        }
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0.55;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+      .mapgrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding: 22px;
+        background: linear-gradient(120deg, #b79b70, #e1cba1);
+        border: 4px double #8e6e43;
+        border-radius: 12px;
+      }
+      .mapgrid button {
+        min-height: 125px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+      }
+      .mapgrid svg {
+        width: 75px;
+        height: 45px;
+      }
+      .mapgrid .complete {
+        border: 3px solid #8fc2a1;
+      }
+      @media (max-width: 700px) {
+        .mapgrid {
+          grid-template-columns: repeat(2, 1fr);
+          padding: 10px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="adventure.css" />
+  </head>
+  <body>
+    <header id="bar"></header>
+    <main id="app"></main>
+    <script>
+      const teams = [
+          "Aquila",
+          "Lupus",
+          "Leo",
+          "Draco",
+          "Vulpes",
+          "Ursus",
+          "Corvus",
+          "Taurus",
+        ],
+        codes = ["A7K", "L3M", "E9R", "D2S", "V6N", "U4T", "C8P", "T5F"],
+        couriers = [
+          "AX7K",
+          "LU3M",
+          "LE9R",
+          "DR2S",
+          "VU6N",
+          "UR4T",
+          "CO8P",
+          "TA5F",
+        ];
+      const rooms = [
+        "Tempel des Saturn",
+        "Gasse der Graffiti",
+        "Taverne des Felix",
+        "Orakel der Sibylla",
+        "Via Sacra",
+        "Festmahl",
+        "Archiv",
+        "Mosaikwerkstatt",
+      ];
+      const facts = {
+        fest: "Die Saturnalien begannen am 17. Dezember. In der Kaiserzeit konnten die Feiern mehrere Tage dauern.",
+        pileus:
+          "Der Pileus war eine mit Freiheit verbundene Kappe. Beim Fest trugen ihn auch freie Römer.",
+        gifts:
+          "Wachskerzen und kleine Figuren gehörten zu den üblichen Geschenken.",
+        slavery:
+          "Beim Fest wurden soziale Regeln zeitweise gelockert; die Sklaverei bestand jedoch fort.",
+        wax: "Auf Wachstafeln schrieb man mit einem Griffel. Mit seinem flachen Ende konnte man Schrift glätten.",
+        dice: "Würfelspiele waren während der Saturnalien besonders verbreitet.",
+        house:
+          "Das Impluvium ist das Wasserbecken im Atrium eines römischen Hauses.",
+        money:
+          "Felix: Ein Gast bezahlte vier Sesterzen mit einem einzigen Denar.",
+        gods: "Neptun: Dreizack; Minerva: Eule; Merkur: geflügelter Stab (Caduceus).",
+        food: "Brot, Oliven, Feigen und Wein waren bekannt; Tomaten kamen erst nach der Entdeckung Amerikas nach Europa.",
+      };
+      const items = {
+        key: "Bronzeschlüssel",
+        wax: "Wachstafel mit Kratzspuren",
+        stylus: "Griffel",
+        cloth: "Purpurfarbener Stoffrest",
+        lamp: "Öllampe",
+        strip: "Papyrusfragment",
+        strip2: "Zweites Papyrusfragment",
+        letter: "Zusammengesetzter Brief",
+        receipt: "Schuldschein",
+        seal: "Abdruck des Siegels",
+        order: "Lieferanweisung",
+        ledger: "Originalabrechnung",
+        fake: "Gefälschte Abrechnung",
+        confession: "Aussage des Hermes",
+      };
+      const evidence = {
+        threat: "Die Drohung ist in frischem Wachs eingeritzt.",
+        wall: "Beobachtung aus der Gasse: Eine Gestalt trug eine Wachstafel an der Tempeltreppe. Das Gesicht war nicht zu sehen.",
+        debt: "Lucius schuldet Felix 50 Denare.",
+        oracle: "Sibylla sah Lucius die Drohung schreiben.",
+        delivery: "Zwölf Kisten wurden nachts zum Händler gebracht.",
+        empty: "Zwölf Geschenkkisten sind leer.",
+        fraud:
+          "Lucius wollte die falsche Abrechnung mit dem Siegel bestätigen.",
+        hermes: "Hermes versteckte das Siegel, um den Betrug zu verhindern.",
+        cap: "Marcus konnte den Träger der Kappe nicht eindeutig identifizieren.",
+        merchant:
+          "Der Händler bestätigt: Lucius verkaufte ihm zwölf Kisten mit Festgeschenken.",
+      };
+      const fresh = () => ({
+        team: -1,
+        start: 0,
+        seen: {},
+        items: [],
+        facts: [],
+        ev: [],
+        done: [],
+        flags: {},
+        coins: 0,
+        hints: {},
+        sound: false,
+        final: false,
+      });
+      const testMode = new URLSearchParams(location.search).get("test") === "1";
+      const storageKey = testMode ? "saturnalia-v40-test" : "saturnalia-v30";
+      let S;
+      try {
+        S = JSON.parse(localStorage.getItem(storageKey)) || fresh();
+      } catch {
+        S = fresh();
+      }
+      delete S.flags.test;
+      S.drafts ??= {};
+      S.rounds ??= {};
+      let view = S.team < 0 ? "start" : "map",
+        msg = "",
+        selected = "",
+        show = false;
+      const $ = (id) => document.getElementById(id),
+        esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+      function save() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(S));
+        } catch {}
+      }
+      function tone(kind = "find") {
+        if (!S.sound) return;
+        try {
+          let a = new (window.AudioContext || window.webkitAudioContext)();
+          [0, 1, 2].slice(0, kind === "done" ? 3 : 2).forEach((n) => {
+            let o = a.createOscillator(),
+              g = a.createGain();
+            o.type = kind === "coin" ? "triangle" : "sine";
+            o.frequency.value =
+              (kind === "done" ? 440 : kind === "coin" ? 850 : 220) *
+              Math.pow(1.25, n);
+            o.connect(g);
+            g.connect(a.destination);
+            let t = a.currentTime + n * 0.11;
+            g.gain.setValueAtTime(0.07, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            o.start(t);
+            o.stop(t + 0.2);
+          });
+          setTimeout(() => a.close(), 700);
+        } catch {}
+      }
+      function add(k, v) {
+        if (!S[k].includes(v)) {
+          S[k].push(v);
+          tone();
+          save();
+        }
+      }
+      function flag(k) {
+        S.flags[k] = true;
+        save();
+      }
+      function done(n) {
+        if (!S.done.includes(n)) {
+          S.done.push(n);
+          notice = "MISSIO PERFECTA! " + rooms[n] + " – Mission abgeschlossen.";
+          S.coins += 2;
+          tone("done");
+          save();
+        }
+      }
+      function say(t) {
+        msg = t;
+        save();
+        render();
+      }
+      function go(v) {
+        coveredModal = "";
+        view = v;
+        msg = "";
+        show = false;
+        bagOpen = false;
+        modal = "";
+        clue = "";
+        notice = "";
+        if (Number.isInteger(v)) flag("visit" + v);
+        render();
+        window.scrollTo(0, 0);
+      }
+      function has(k) {
+        return S.items.includes(k);
+      }
+      function ev(k) {
+        return S.ev.includes(k);
+      }
+      function btn(t, js, cl = "") {
+        return `<button class="${cl}" onclick="${js}">${esc(t)}</button>`;
+      }
+      function answer(id, correct, fn) {
+        let a = $(id)
+          .value.trim()
+          .toUpperCase()
+          .replace(/\s+/g, id === "cour" ? "" : " ");
+        if ((Array.isArray(correct) ? correct : [correct]).includes(a)) {
+          fn();
+          render();
+        } else say("Das passt noch nicht. Vergleicht eure Funde und Aussagen.");
+      }
+      function field(id, placeholder = "Eure Antwort") {
+        return `<input id="${id}" autocomplete="off" placeholder="${placeholder}" aria-label="${placeholder}">`;
+      }
+      function choose(id, opts) {
+        return `<select id="${id}"><option value="">Auswählen …</option>${opts.map((x) => `<option>${esc(x)}</option>`).join("")}</select>`;
+      }
+      const spots = [
+        [
+          "Leerer Sockel",
+          "Öllampe",
+          "Purpurstoff",
+          "Wachstafel",
+          "Bronzeschlüssel",
+          "Lorbeerzweige",
+          "Saturnstatue",
+          "Amphore",
+          "Feuerschale",
+          "Münze",
+          "Magistrat Quintus Fabius",
+        ],
+        [
+          "Graffito A",
+          "Graffito B",
+          "Graffito C",
+          "Graffito D",
+          "Graffito E",
+          "Graffito F",
+          "Brunnen",
+          "Laden",
+          "Papyrus",
+          "Münze",
+        ],
+        [
+          "Felix",
+          "Würfel",
+          "Schuldschein",
+          "Griffel",
+          "Krug",
+          "Brot",
+          "Spieler",
+          "Amphore",
+          "Kappe",
+          "Münze",
+        ],
+        [
+          "Sibylla",
+          "Dreizack",
+          "Eule",
+          "Caduceus",
+          "Blitz",
+          "Papyrus",
+          "Räucherwerk",
+          "Opferschale",
+          "Vorhang",
+          "Münze",
+        ],
+        [
+          "Bote",
+          "Wegweiser",
+          "Kiste A",
+          "Kiste B",
+          "Kiste C",
+          "Händler",
+          "Standbild",
+          "Wagen",
+          "Säule",
+          "Münze",
+        ],
+        [
+          "Marcus",
+          "Gast",
+          "Geschenkkiste",
+          "Kerzen",
+          "Figuren",
+          "Speisen",
+          "Kappe",
+          "Koch",
+          "Wandbild",
+          "Münze",
+        ],
+        [
+          "Schreiber",
+          "Truhe",
+          "Abrechnung",
+          "Siegelabdruck",
+          "Regal",
+          "Amphore",
+          "Tintenfass",
+          "Papyrus",
+          "Leere Tafeln",
+          "Münze",
+        ],
+        [
+          "Hermes",
+          "Mosaik",
+          "Wasserbecken",
+          "Werkzeug",
+          "Briefkasten",
+          "Sichel",
+          "Sterne",
+          "Steine",
+          "Tür",
+          "Münze",
+        ],
+      ];
+      const coordinates = [
+        [
+          [74, 49],
+          [24, 80],
+          [72, 79],
+          [41, 80],
+          [79, 87],
+          [9, 86],
+          [44, 23],
+          [65, 31],
+          [53, 38],
+          [50, 67],
+          [23, 36],
+        ],
+        [
+          [19, 19],
+          [38, 22],
+          [55, 25],
+          [18, 46],
+          [38, 48],
+          [56, 49],
+          [81, 56],
+          [88, 30],
+          [54, 70],
+          [36, 88],
+        ],
+        [
+          [65, 27],
+          [39, 73],
+          [24, 80],
+          [79, 82],
+          [58, 52],
+          [91, 83],
+          [13, 40],
+          [96, 58],
+          [11, 25],
+          [52, 82],
+        ],
+        [
+          [18, 36],
+          [29, 68],
+          [41, 70],
+          [52, 68],
+          [63, 73],
+          [83, 80],
+          [72, 56],
+          [8, 84],
+          [77, 21],
+          [59, 90],
+        ],
+        [
+          [21, 63],
+          [55, 38],
+          [76, 85],
+          [93, 89],
+          [93, 72],
+          [9, 56],
+          [91, 26],
+          [74, 55],
+          [46, 27],
+          [61, 82],
+        ],
+        [
+          [15, 40],
+          [55, 38],
+          [48, 77],
+          [73, 58],
+          [71, 79],
+          [88, 65],
+          [52, 24],
+          [90, 24],
+          [69, 18],
+          [86, 88],
+        ],
+        [
+          [76, 28],
+          [19, 49],
+          [59, 73],
+          [83, 75],
+          [50, 29],
+          [41, 47],
+          [77, 65],
+          [90, 90],
+          [63, 59],
+          [29, 74],
+        ],
+        [
+          [0, 0],
+          [59, 76],
+          [25, 46],
+          [67, 54],
+          [18, 82],
+          [88, 70],
+          [80, 61],
+          [39, 86],
+          [23, 22],
+          [48, 91],
+        ],
+      ];
+      const sceneFiles = [
+        "Tempel_mit_Magistrat",
+        "gasse",
+        "Taverne_mit_Felix",
+        "orakel",
+        "Via_Sacra",
+        "fest",
+        "Archiv_mit_Zeuge",
+        "Mosaikwerkstatt",
+      ];
+      const roomActions = [
+        "Geheimauftrag",
+        "Aussage rekonstruieren",
+        "Mit Felix würfeln",
+        "Zeichen deuten",
+        "Kurierpost und Lieferung",
+        "Festspiel und Zeugenaussage",
+        "Abrechnungen prüfen",
+        "Mosaik und Hermes",
+      ];
+      const backdrop = (name) =>
+        `<img class="backdrop" src="assets/${name}.webp" alt="" draggable="false">`;
+      const descriptions = [
+        [
+          "Das goldene Siegel fehlt. Im Sockel ist eine frische Schramme.",
+          "Eine Lampe. Vielleicht hilft ihr Licht.",
+          "Purpurstoff – aber nicht nur Senatoren besitzen gefärbte Stoffe.",
+          "Die Schrift wurde geglättet. Seitliches Licht könnte helfen.",
+          "Ein kleiner Bronzeschlüssel liegt unter dem Purpurstoff.",
+          "Am Tempel liegen frische Lorbeerzweige. Sie stammen von den Festvorbereitungen.",
+          "Saturn trägt eine Sichel.",
+          "Die Amphore enthält Öl für die Lampen.",
+          "Die Feuerschale wärmt den Vorplatz. Im Tempel stehen Wachskerzen für das Fest bereit.",
+        ],
+        [
+          "CAVE CANEM – Vorsicht vor dem Hund.",
+          "Die Kreidevermerke gehören zusammen. Sucht die beiden Zeichen I und II.",
+          "FELIX HIC FVIT – Felix war hier.",
+          "I · UBCWMB",
+          "II · HSBEWT",
+          "MARCUS ASINVS – eine Beleidigung.",
+          "Im Brunnen liegt ein alter Schuh.",
+          "Ein Händler bietet Lampen an.",
+          "Ein halber Brief: AD MERCATOREM …",
+        ],
+        [
+          "Felix: Ich habe Geschäfte gemacht, aber das Siegel nie berührt.",
+          "Die Gäste spielen um Nüsse.",
+          "Felix: Sucht den Eintrag mit den zwei Krügen. Den Gast habe ich anschreiben lassen.",
+          "Ein Griffel mit flachem Ende.",
+          "Nur verdünnter Wein.",
+          "Brot und Oliven.",
+          "Ein Spieler: „Heute sitzen wir länger an den Würfeln. Einer setzt Nüsse, der andere tut so, als wären es Goldstücke.“",
+          "Die Amphore enthält Öl.",
+          "Eine Kappe wie beim Festmahl.",
+        ],
+        [
+          "Sibylla: Erst wenn ihr die Zeichen richtig deutet, spreche ich.",
+          "Ein Dreizack.",
+          "Eine Eule.",
+          "Ein geflügelter Stab.",
+          "Ein Blitz – Zeichen Jupiters.",
+          "… XII CISTAS · LVCIVS.",
+          "Räucherwerk duftet.",
+          "Die Schale ist leer.",
+          "Ein Windstoß bewegt den Vorhang.",
+        ],
+        [
+          "Der Bote: Holt eure beiden Zeichen von den Wegmarken der Via Sacra.",
+          "Zum Forum, zur Taverne, zum Tempel.",
+          "Kiste A: X · LVCIVS · AD TEMPLVM",
+          "Kiste B: XII · LVCIVS · AD MERCATOREM",
+          "Kiste C: XII · MARCVS · AD TEMPLVM",
+          "Der Händler will einen schriftlichen Beleg sehen.",
+          "Auf dem Sockel steht eine bronzene Wölfin.",
+          "Der Wagen hat Platz für zwölf Kisten.",
+          "Die Steininschrift ist für Vorübergehende gedacht. Ein Warenzettel am Korb dagegen ist nur für Händler und Boten bestimmt.",
+        ],
+        [
+          "Marcus: Ich sah jemanden mit Kappe. Ich hielt ihn für einen versklavten Diener. Vielleicht war es Hermes!",
+          "Gast: Auch freie Römer tragen heute den Pileus. Marcus hat am Eingang eine ganze Reihe solcher Kappen gesehen.",
+          "Die Kisten sind versiegelt, aber auffällig leicht.",
+          "Wachskerzen waren beliebte Geschenke.",
+          "Kleine Figuren wurden ebenfalls verschenkt.",
+          "Brot, Oliven und Feigen liegen auf flachen Schalen. Den Wein mischt der Gastgeber mit Wasser.",
+          "Ein Pileus – kein sicherer Hinweis auf den Stand.",
+          "Der Koch beschwert sich über fehlende Nüsse.",
+          "Ein Wandbild zeigt ein Festessen.",
+        ],
+        [
+          "Schreiber: Ohne Beweis darf ich niemanden beschuldigen.",
+          "Verschlossen. Ein kleiner Schlüssel könnte passen.",
+          "Eine öffentlich ausgehängte Abrechnung.",
+          "Ein Abdruck des fehlenden Siegels.",
+          "Alte Listen, nichts Aktuelles.",
+          "Nur Wasser.",
+          "Tinte ist verschüttet.",
+          "Eine Liste alter Opfergaben.",
+          "Die Truhe enthält leere Tafeln.",
+        ],
+        [
+          "Hermes: Lucius ist Priester. Ich bin versklavt. Wenn er mich beschuldigt, glaubt mir kaum jemand. Ich brauche eure Beweise.",
+          "Ein Mosaik ist zerbrochen.",
+          "Das Impluvium sammelt Regenwasser im Atrium.",
+          "Der Mosaikleger sortiert die kleinen Steinchen nach Farben. So kann er eine Linie aus mehreren Tönen legen.",
+          "Ein Fach mit einem Zahlenschloss.",
+          "Die Sichel gehört zu Saturn.",
+          "Zwei Sterne markieren das richtige Bild.",
+          "Einige Steine gehören nicht zum Mosaik.",
+          "Eine Tür zum Garten.",
+        ],
+      ];
+      function inspect(r, i) {
+        S.seen[r + "-" + i] = true;
+        if (i === 9) {
+          clue = "Münze";
+          if (!S.flags["coin" + r]) {
+            flag("coin" + r);
+            S.coins++;
+            tone("coin");
+          }
+          return say("Eine kleine Münze.");
+        }
+        let t = descriptions[r][i];
+        clue = spots[r][i];
+        if (r === 0) {
+          if (i === 1) add("items", "lamp");
+          if (i === 2) add("items", "cloth");
+          if (i === 3) {
+            add("items", "wax");
+            if (selected === "lamp") {
+              selected = "";
+              modal = "lamp";
+              return say("");
+            } else if (selected === "stylus") {
+              selected = "";
+              flag("waxnote");
+              t =
+                "Mit dem Griffel tastet ihr die flachen Kratzer ab. Unter der Drohung steht ein älteres Namensfragment: LVCIVS.";
+            }
+          }
+          if (i === 4) add("items", "key");
+          if (i === 8) add("facts", "gifts");
+        }
+        if (r === 1 && i === 8) add("items", "strip");
+        if (r === 0 && i === 10) return openTask();
+        if (r === 2) {
+          if (i === 0) {
+            add("facts", "money");
+            t =
+              "Felix: Gestern bezahlte ein Gast vier Sesterzen mit einem einzigen Denar. Ausnahmsweise richtig gerechnet!";
+          }
+          if (i === 2 && ev("debt")) {
+            add("items", "receipt");
+            add("ev", "debt");
+            done(2);
+            t = "LVCIVS · L DENARII. Felix bestätigt die Schuld.";
+          }
+          if (i === 3) {
+            add("items", "stylus");
+            add("facts", "wax");
+          }
+          if (i === 1 || i === 6) add("facts", "dice");
+          if (i === 2 && !ev("debt")) modal = "task";
+        }
+        if (r === 3 && i === 5) add("items", "strip2");
+        if (r === 4 && i === 5 && ["letter", "order"].includes(selected)) {
+          if (ev("delivery")) {
+            selected = "";
+            add("ev", "merchant");
+            done(4);
+            t =
+              "Lucius verkaufte mir zwölf Kisten. Hier ist meine Bestätigung.";
+          } else
+            t =
+              "Weist mir erst die richtige Lieferung nach. Prüft den Kuriercode und die Kisten.";
+        }
+        if (r === 5) {
+          if (i === 1 || i === 6) add("facts", "pileus");
+          if (i === 3 || i === 4) add("facts", "gifts");
+          if (i === 5) add("facts", "food");
+          if (i === 2) {
+            if (S.flags.feastMatch || ev("empty")) {
+              add("ev", "empty");
+              t = "Alle zwölf Kisten sind leer. Die Siegel sind nur aufgemalt.";
+              if (!ev("cap")) t += " Prüft jetzt Marcus’ Verdacht.";
+            } else {
+              modal = "task";
+              t =
+                "Mehrere Kisten stehen bereit. Findet diejenige für das Festmahl.";
+            }
+          }
+          if (i === 0 && S.flags.cap) {
+            t =
+              "Marcus: Ihr habt recht. Ich sah nur die Kappe, nicht das Gesicht.";
+          }
+        }
+        if (r === 6) {
+          if (i === 1 && has("ledger"))
+            t = "In der offenen Truhe liegt die Originalabrechnung.";
+          if (i === 1 && selected === "key") {
+            selected = "";
+            add("items", "ledger");
+            t =
+              "Original: XII Kisten zu je IV Sesterzen. Gesamt XLVIII Sesterzen.";
+          }
+          if (i === 2) {
+            add("items", "fake");
+            t =
+              "Aushang: XII Kisten zu je IV Sesterzen. Gesamt LXXX Sesterzen. Alle Geschenke angeblich vorhanden.";
+          }
+          if (i === 3) add("items", "seal");
+        }
+        if (r === 7 && i === 0) {
+          if (selected) {
+            hermes();
+            return;
+          }
+          modal = "task";
+          t = ev("hermes")
+            ? "Hermes: Danke, dass ihr mir zugehört habt."
+            : "Hermes: Legt eure Belege hier vor.";
+        }
+        if (r === 7 && i === 2) add("facts", "house");
+        say(t);
+      }
+      const hints = [
+        [
+          "Licht kann Spuren sichtbar machen.",
+          "Wählt die Lampe im Inventar und untersucht die Wachstafel erneut.",
+          "Nehmt den Griffel aus der Taverne mit. Benutzt ihn später an der Wachstafel.",
+        ],
+        [
+          "Sucht die zwei Graffiti mit den Markierungen I und II.",
+          "Entschlüsselt die Wörter. Jeder Buchstabe wandert einen Schritt im Alphabet zurück.",
+          "Eine Szene muss sowohl zum Ort als auch zum Gegenstand passen.",
+        ],
+        [
+          "Auf der gedruckten Anschreibtafel hat Felix seine offenen Rechnungen notiert.",
+          "Felix erinnert sich an zwei Krüge. Prüft diese Zeile.",
+        ],
+        [
+          "Sucht die kleinen Bronzefiguren auf dem Tisch.",
+          "Meer → Fischerspeer. Weisheit → Nachtvogel. Götterbote → Stab.",
+          "Neptun – Dreizack, Minerva – Eule, Merkur – Caduceus.",
+        ],
+        [
+          "Zwei Teile ergeben eine Nachricht.",
+          "Kombiniert die Papyrusfragmente im Inventar; vergleicht Anzahl, Auftraggeber und Ziel.",
+        ],
+        [
+          "Eine Kappe beweist keinen Stand.",
+          "Sucht die zwei Karten mit einem Siegelzeichen. Vergleicht ihre Begriffe mit den Kistenmarken.",
+        ],
+        [
+          "Achtet auf die Währung.",
+          "Felix kennt sich mit Geld aus. Lest seine Aussage im Journal.",
+          "Vier Sesterzen entsprechen einem Denar.",
+        ],
+        [
+          "Hermes braucht Beweise.",
+          "Zeigt ihm die falsche Abrechnung nach ihrer Überprüfung.",
+          "Er braucht außerdem den Lieferbeleg oder Brief. Die Aussage des Händlers muss im Journal stehen.",
+        ],
+      ];
+      function hint(r) {
+        let n = S.hints[r] || 0;
+        S.hints[r] = n + 1;
+        say(hints[r][Math.min(n, hints[r].length - 1)]);
+      }
+      let mode = "use",
+        pair = [],
+        bagOpen = false,
+        notice = "",
+        modal = "",
+        clue = "";
+      const acts = [
+        "Quintus Fabius erteilt euch einen geheimen Auftrag. Sichert die Spuren am leeren Sockel.",
+        "Gerüchte gehen um. Hört die Verdächtigen an und prüft, welche Aussagen sich belegen lassen.",
+        "Lucius fordert am Festmahl, Hermes festzusetzen. Sein Gehilfe will den Aushang verbrennen. Der Schreiber hält ihn auf und bittet euch, beide Abrechnungen zu sichern.",
+        "Hermes fürchtet die Folgen einer Aussage. Belegt zuerst den Betrug und den Verkauf.",
+        "Bringt Hermes’ Aussage und eure Beweise zum Magistrat. Dann kann die Suche nach dem Siegel beginnen.",
+      ];
+      function act() {
+        if (ev("hermes")) return 4;
+        if (ev("fraud") && ev("delivery") && ev("merchant")) return 3;
+        if (ev("fraud") || ev("oracle")) return 2;
+        return S.ev.length ? 1 : 0;
+      }
+      function missionState(r) {
+        if (S.done.includes(r)) return "✓ Missio perfecta";
+        if (
+          (r === 7 && S.flags.mosaic) ||
+          (r === 4 && (has("letter") || ev("delivery") || S.flags.cour)) ||
+          (r === 6 && (has("ledger") || has("fake") || has("seal")))
+        )
+          return "Weitere Beweise nötig";
+        return S.flags["visit" + r] ||
+          Object.keys(S.seen).some((k) => k.startsWith(r + "-"))
+          ? "In Ermittlung"
+          : "Unbesucht";
+      }
+      function closeBag() {
+        bagOpen = false;
+        render();
+      }
+      function openBag() {
+        bagOpen = true;
+        render();
+      }
+      const glyph = {
+        key: "⚿",
+        wax: "▤",
+        stylus: "✎",
+        cloth: "▧",
+        lamp: "♨",
+        strip: "▱",
+        strip2: "▱",
+        letter: "▰",
+        receipt: "▤",
+        seal: "◉",
+        order: "▤",
+        ledger: "▥",
+        fake: "▥",
+        confession: "▤",
+      };
+      const itemPhotos = {
+        key: ["Tempel_mit_Magistrat", 79, 87],
+        wax: ["Tempel_mit_Magistrat", 41, 80],
+        stylus: ["Taverne_mit_Felix", 79, 82],
+        cloth: ["Tempel_mit_Magistrat", 72, 86],
+        lamp: ["Tempel_mit_Magistrat", 24, 80],
+        strip: ["gasse", 54, 70],
+        strip2: ["orakel", 83, 80],
+        letter: ["orakel", 83, 80],
+        receipt: ["Taverne_mit_Felix", 24, 80],
+        seal: ["Archiv_mit_Zeuge", 83, 75],
+        order: ["orakel", 83, 80],
+        ledger: ["Archiv_mit_Zeuge", 51, 77],
+        fake: ["Archiv_mit_Zeuge", 64, 79],
+      };
+      function itemIcon(k) {
+        const photo = itemPhotos[k];
+        return photo
+          ? `<span aria-hidden="true" class="itemphoto" style="--item:url(assets/${photo[0]}.webp);--px:${photo[1]}%;--py:${photo[2]}%"></span>`
+          : `<b aria-hidden="true">${glyph[k] || "▤"}</b>`;
+      }
+      const detail = {
+        lamp: "Eine Öllampe. Seitliches Licht kann Kratzspuren sichtbar machen.",
+        wax: "Geglättetes Wachs mit feinen Kratzern.",
+        strip: "AD MERCATOREM …",
+        strip2: "… XII CISTAS · LVCIVS",
+        letter: "AD MERCATOREM · XII CISTAS · LVCIVS",
+        ledger: "XII × IV = XLVIII Sesterzen",
+        fake: "XII × IV; angebliche Summe LXXX Sesterzen",
+        receipt: "LVCIVS · L DENARII",
+        key: "Ein kleiner Bronzeschlüssel.",
+        order: "Zwölf Kisten zum Händler.",
+      };
+      function setMode(m) {
+        mode = m;
+        pair = [];
+        selected = "";
+        render();
+      }
+      function itemTap(k) {
+        if (mode === "combine") {
+          if (pair.includes(k)) pair = pair.filter((x) => x !== k);
+          else if (pair.length < 2) pair.push(k);
+          else pair = [pair[0], k];
+          render();
+        } else if (mode === "inspect") {
+          say(
+            k === "wax" && S.flags.waxnote
+              ? "Am unteren Rand: LVCIVS."
+              : detail[k] || items[k],
+          );
+        } else {
+          selected = selected === k ? "" : k;
+          bagOpen = false;
+          say(
+            selected
+              ? "Aktiv: " + items[k] + ". Tippt nun auf ein Ziel im Schauplatz."
+              : "Auswahl aufgehoben.",
+          );
+        }
+      }
+      function combine() {
+        if (pair.length !== 2) return say("Wählt zwei Gegenstände.");
+        if (pair.includes("strip") && pair.includes("strip2")) {
+          add("items", "letter");
+          pair = [];
+          say("Neues Beweisstück: " + detail.letter);
+        } else if (pair.includes("wax") && pair.includes("stylus")) {
+          say(
+            "Geht zur Wachstafel im Tempel und benutzt dort den Griffel; dort fällt das Licht günstig auf die Kratzer.",
+          );
+        } else say("Diese Gegenstände passen nicht zusammen.");
+      }
+      function bag() {
+        return `<section class="panel bag"><h2>Ermittlertasche</h2><div class="row">${[
+          ["inspect", "Untersuchen"],
+          ["combine", "Kombinieren"],
+          ["use", "Benutzen"],
+        ]
+          .map(([m, t]) =>
+            btn(t, `setMode('${m}')`, mode === m ? "selected" : ""),
+          )
+          .join(
+            "",
+          )}</div><p class="muted">${mode === "combine" ? "Wählt zwei Gegenstände und bestätigt." : mode === "inspect" ? "Tippt auf einen Gegenstand, um Details zu lesen." : "Wählt einen Gegenstand und tippt anschließend auf sein Ziel."}</p><div class="baggrid">${S.items.map((k) => `<button class="object ${selected === k || pair.includes(k) ? "selected" : ""}" onclick="itemTap('${k}')">${itemIcon(k)}${items[k]}</button>`).join("") || "Noch keine Funde."}</div>${mode === "combine" ? `<div class="combineSlots"><span>${items[pair[0]] || "Platz 1"}</span> + <span>${items[pair[1]] || "Platz 2"}</span>${btn("Kombinieren", "combine()")}</div>` : ""}<p role="status">${esc(msg)}</p></section>`;
+      }
+      function room(r) {
+        let q = "";
+        if (r === 0)
+          q = `<p>Aus der Taverne hört ihr Würfel klappern. Auf dem Platz werden Schalen fürs Fest getragen. Nur vor dem Tempel wird es plötzlich still.</p><p>Quintus Fabius: „Das goldene Saturnsiegel ist verschwunden. Lucius spricht von einem Fluch und drängt darauf, Hermes festzusetzen. Der Rat berät schon über die Feier. Seht euch den Sockel an. Und behaltet euren Auftrag für euch.“</p><p>Tippt auf Gegenstände. Wenn ihr etwas benutzen wollt, aktiviert es in der Ermittlertasche und tippt auf das passende Ziel.</p>${btn("Festkalender lesen", "add('facts','fest');add('facts','slavery');say(facts.fest+' '+facts.slavery)")}`;
+        if (r === 1) q = streetTask();
+        if (r === 2) q = tavernTask();
+        if (r === 3)
+          q = `<p>Ordnet die Zeichen in der Reihenfolge: Gott des Meeres – Göttin der Weisheit – Götterbote.</p>${[0, 1, 2].map((i) => choose("g" + i, ["Blitz", "Eule", "Dreizack", "Caduceus"])).join(" ")} ${btn("Orakel befragen", "oracle()")} ${btn("Zeichen am Tisch suchen", "closeDialog()")}`;
+        if (r === 4)
+          q = `<p>Analog: Zwei Boten suchen nacheinander das A- und B-Zeichen eures Teams an den zwölf Wegmarken im Gang. Merkt euch die Zeichen, ohne Foto. Gebt sie am Tisch zusammen ein.</p>${testMode ? btn("Test: Kuriercode bestätigen", "flag('cour');say('Code bestätigt.')") : ""}${field("cour", "Kuriercode")} ${btn("Code prüfen", "answer('cour',couriers[S.team],()=>{flag('cour');say('✓ Beide Kurierzeichen stimmen.')})")}<p>${S.flags.cour ? "✓ Kuriercode bestätigt. " : ""}${ev("delivery") ? "✓ Kiste B zugeordnet. " : ""}${ev("merchant") ? "✓ Händlerbestätigung im Journal. " : ""}Welche Kiste passt zur zusammengesetzten Lieferanweisung?</p>${choose("crate", ["A", "B", "C"])} ${btn("Lieferung zuordnen", "delivery()")}${ev("delivery") && has("order") ? `<p>${btn("Lieferbeleg dem Händler zeigen", "selected='order';inspect(4,5)")}</p>` : ""}`;
+        if (r === 5) q = feastTask();
+        if (r === 6)
+          q = `<h2>Die Abrechnungen</h2><div class="grid"><div class="paper"><b>Original</b><p>${has("ledger") ? "XII Kisten · je IV Sesterzen · " + btn("XLVIII Sesterzen im Original markieren", "markAmount('original')", S.flags.markOriginal ? "selected" : "") : "Noch verschlossen"}</p></div><div class="paper"><b>Aushang</b><p>${has("fake") ? "XII Kisten · je IV Sesterzen · " + btn("LXXX Sesterzen im Aushang markieren", "markAmount('copy')", S.flags.markCopy ? "selected" : "") : "Noch nicht gefunden"}</p></div></div><p>${S.flags.markOriginal && S.flags.markCopy ? "✓ Beide Gesamtbeträge markiert." : "Markiert die unterschiedlichen Gesamtbeträge in beiden Belegen."}</p><p>Der Magistrat verlangt alle Beträge in <b>Denaren</b>.</p><label>Originalbetrag ${field("sum", "Denare")}</label><label>Gefälschter Betrag ${field("falseSum", "Denare")}</label><label>Differenz ${field("diff", "Denare")}</label>${btn("Abrechnung prüfen", "fraud()")}<p>${ev("fraud") ? "✓ Betrug nachgewiesen" : ""}</p>`;
+        if (r === 7)
+          q = `<p>Analog: Setzt das Mosaik zusammen. SATVRNVS FALCEM TENET. DVAE STELLAE ADSVNT. Welche vier Buchstaben stehen in den markierten Feldern (zeilenweise)?</p>${testMode ? btn("Test: Mosaik bestätigen", "flag('mosaic');say('Mosaik bestätigt.')") : ""}${field("mosaic", "Mosaikwort")} ${btn("Mosaik prüfen", "answer('mosaic','SALV',()=>{flag('mosaic');say('Richtig! Das Mosaik ist entschlüsselt.')})")}<p class="progress">${S.flags.mosaic ? "✓ Mosaik entschlüsselt" : "○ Mosaik noch offen"}</p><details><summary>Vokabelhilfe</summary><p>falx, falcis – Sichel · tenere – halten · duae – zwei · stella – Stern · adesse – da sein</p></details><h2>Gewinnt Hermes’ Vertrauen</h2><p>„Lucius ist Priester. Ich bin versklavt. Wenn er mich beschuldigt, glaubt mir kaum jemand. Ich brauche eure Beweise.“</p><div class="progress">${[
+            ["fraud", "Betrug nachgewiesen"],
+            ["delivery", "Lieferung identifiziert"],
+            ["merchant", "Händler bestätigt Lieferung"],
+          ]
+            .map(([k, t]) => `<p>${ev(k) ? "✓" : "○"} ${t}</p>`)
+            .join(
+              "",
+            )}<p>${S.flags.proofFake ? "✓ Abrechnung vorgelegt" : "○ Abrechnung vorlegen"}</p><p>${S.flags.proofOrder ? "✓ Lieferbeleg vorgelegt" : "○ Lieferbeleg vorlegen"}</p></div>${choose(
+            "proof",
+            S.items.map((k) => items[k]),
+          )} ${btn("Beweisstück vorlegen", "selected=Object.keys(items).find(k=>items[k]===$('proof').value)||'';hermes()")}`;
+        return sceneRoom(r, q);
+      }
+      function panel(title, body) {
+        return `<dialog open class="overlay dialogue" aria-label="${esc(title)}"><section class="bagwindow">
+<header class="baghead"><h2>${esc(title)}</h2>${btn(modal === "clip" ? "Überspringen / zurück" : "Schließen", "closeDialog()")}</header>
+${body}${msg ? `<p class="status" role="status">${esc(msg)}</p>` : ""}
+${notice && modal === "task" ? `<p class="success">${esc(notice)} ${btn("Weiter ermitteln", "go('map')")}</p>` : ""}
+</section></dialog>`;
+      }
+      let coveredModal = "";
+      function closeDialog() {
+        modal = modal === "journal" ? coveredModal : "";
+        coveredModal = "";
+        clue = "";
+        msg = "";
+        render();
+      }
+      function openJournal() {
+        if (modal === "journal") return;
+        coveredModal = modal;
+        modal = "journal";
+        render();
+      }
+      function openTask() {
+        modal = "task";
+        clue = "";
+        msg = "";
+        render();
+      }
+      function news() {
+        modal = "news";
+        msg = "";
+        render();
+      }
+      function spotBtn(r, i, x, y) {
+        const label = spots[r][i],
+          used = S.seen[r + "-" + i];
+        return `<button class="spot ${used ? "seen" : ""}" style="left:${x}%;top:${y}%" aria-label="${label}" onclick="inspect(${r},${i})"><span aria-hidden="true">${used ? "✓" : "◇"}</span><small>${label}</small></button>`;
+      }
+      function sceneRoom(r, q) {
+        return `<section class="location">
+ <div class="locationHead"><h1>${rooms[r]}</h1><span>${missionState(r)}</span></div>
+ <div class="scene ${show ? "reveal" : ""}">
+ ${backdrop(sceneFiles[r])}
+ ${coordinates[r].map(([x, y], i) => (r === 7 && i === 0 ? "" : spotBtn(r, i, x, y))).join("")}
+ ${r === 7 ? `<button class="hermes" aria-label="Hermes" onclick="inspect(7,0)"><img src="assets/Hermes.webp" alt=""><span>Hermes</span></button>` : ""}
+ </div>
+ <div class="actionbar row">${btn(roomActions[r], "openTask()", "primary")}
+ ${btn(show ? "Markierungen aus" : "Suchhilfe", "show=!show;render()")}
+ ${btn("Denkanstoß", `clue='Denkanstoß';hint(${r})`)} ${act() >= 2 ? btn("Meldung vom Festmahl", "news()") : ""}
+ ${selected ? `<button class="selected" onclick="selected='';render()">Aktiv · ${items[selected]} ×</button>` : ""}
+ </div>
+ ${show ? `<div class="row searchList">${spots[r].map((name, i) => btn(name, `inspect(${r},${i})`)).join("")}</div>` : ""}
+ ${msg && !modal && !bagOpen ? `<aside class="clue" role="status"><div><strong>${esc(clue || "Ermittlung")}</strong><p>${esc(msg)}</p></div>${btn("Schließen", "closeDialog()")}</aside>` : ""}
+ ${modal === "news" ? panel("Meldung vom Festmahl", `<div class="dispatch"><img src="assets/Lucius.webp" alt="Priester Lucius"><div><p>Lucius: „Nehmt Hermes fest. Noch vor Sonnenuntergang!“</p><p>Der Schreiber: „Ein Gehilfe wollte den Aushang verbrennen. Ich konnte ihn aufhalten. Prüft die Abrechnungen, solange ihr sie noch habt.“</p></div></div>`) : modal === "task" ? panel(roomActions[r], q) : modal === "lamp" ? panel("Im Licht der Öllampe", lampTask()) : ""}
+ </section>`;
+      }
+      function lampTask() {
+        return `<p>Führt die Lampe über das Bild oder tippt auf eine Stelle. Sucht die eingeritzte Schrift.</p>
+<div class="lamp-search" onpointermove="moveLamp(event)" onpointerdown="moveLamp(event)">
+${backdrop("Tempel_mit_Magistrat")}
+<div id="lampShade" aria-hidden="true"></div>
+<button id="waxTrace" onclick="readWax()" aria-label="Ritzspuren an der Wachstafel lesen" hidden>Ritzspuren lesen</button>
+</div>
+<details><summary>Die Lampe gezielt ausrichten</summary><p>Haltet das Licht flach über die Tafel auf dem Tisch.</p>${btn("Licht auf die Wachstafel richten", "aimLamp()")}</details>`;
+      }
+      function moveLamp(event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 100;
+        const y = ((event.clientY - rect.top) / rect.height) * 100;
+        setLamp(x, y);
+      }
+      function aimLamp() {
+        setLamp(45, 74);
+        $("waxTrace").focus();
+      }
+      function setLamp(x, y) {
+        const shade = $("lampShade");
+        shade.style.setProperty("--lamp-x", x + "%");
+        shade.style.setProperty("--lamp-y", y + "%");
+        if (Math.abs(x - 45) < 10 && Math.abs(y - 74) < 12)
+          $("waxTrace").hidden = false;
+      }
+      function readWax() {
+        modal = "";
+        add("ev", "threat");
+        done(0);
+        say(
+          "Im Streiflicht: CRAS NVLLVM FESTVM — Morgen gibt es kein Fest. Die Drohung wurde von Hand ins Wachs geritzt.",
+        );
+      }
+      function streetTask() {
+        if (ev("wall")) return `<p>✓ ${esc(evidence.wall)}</p>`;
+        if (!["1-3", "1-4"].every((key) => S.seen[key]))
+          return `<p>Hermes: „Marcus sagt, er hat mich erkannt. Hat er euch auch erzählt, woran?“</p><p>Sucht die zwei markierten Vermerke an der Mauer. Der Rest sind Grüße, Spott und Kritzeleien.</p>${btn("Zur Mauer", "closeDialog()")}`;
+        if (!S.flags.wallCode)
+          return `<p>Ein Beobachter hat Gegenstand und Ort in einem Spielcode festgehalten.</p><p><strong>I · UBCWMB &nbsp; II · HSBEWT</strong></p><p>Jeder Buchstabe wurde um eine Stelle nach vorn geschoben. Geht beim Lesen einen Schritt zurück. Beispiel: DBWF → CAVE.</p><details><summary>Vokabelhilfe öffnen</summary><p>tabula = Tafel · gradus = Stufe oder Treppe</p></details><label>Gegenstand ${field("wallItem", "Wort I")}</label><label>Ort ${field("wallPlace", "Wort II")}</label>${btn("Geheimschrift prüfen", "decodeWall()")}`;
+        return `<p>✓ Die Notiz nennt eine Tafel und Stufen. Die Tempeltreppe ist gemeint.</p><p>Vergleicht drei mögliche Rekonstruktionen. Wo stimmen <b>Ort und Gegenstand</b>?</p>
+<div class="reconstructions">${["A", "B", "C"].map((letter) => `<div><video controls playsinline preload="none" aria-label="Rekonstruktion ${letter}" poster="assets/rek-${letter.toLowerCase()}.webp" ><source src="assets/rek-${letter.toLowerCase()}.mp4" type="video/mp4"><source src="assets/rek-${letter.toLowerCase()}.webm" type="video/webm"></video>${btn("Szene " + letter + " wählen", "checkScene('" + letter + "')")}</div>`).join("")}</div>`;
+      }
+      function decodeWall() {
+        const normal = (id) =>
+          $(id).value.trim().toUpperCase().replaceAll("U", "V");
+        if (normal("wallItem") !== "TABVLA" || normal("wallPlace") !== "GRADVS")
+          return say(
+            "Geht für jeden Buchstaben einen Schritt im Alphabet zurück. Prüft beide Wörter.",
+          );
+        flag("wallCode");
+        say("Geheimschrift gelöst. Vergleicht jetzt die drei Szenen.");
+      }
+      function checkScene(letter) {
+        if (letter !== "B")
+          return say(
+            letter === "A"
+              ? "Der Gegenstand passt. Achtet darauf, wo die Person vorbeigeht."
+              : "Der Ort passt. Schaut auf den Gegenstand unter dem Arm.",
+          );
+        add("ev", "wall");
+        done(1);
+        say(
+          "Beobachtung gesichert. Eine Gestalt trug eine Wachstafel an der Tempeltreppe. Das Gesicht war nicht zu sehen.",
+        );
+      }
+      function tavernTask() {
+        if (ev("debt")) return `<p>✓ ${esc(evidence.debt)}</p>`;
+        return `<p>Spielt eine kurze Runde Alea mit den Würfeln. Nehmt anschließend Felix’ gedruckte Anschreibtafel zur Hand.</p>
+<p>Felix: „Sucht die Zeile mit <b>zwei Krügen</b>. Der Gast wollte später zahlen. Wer steht dort, und welche Summe habe ich angeschrieben?“</p>
+${btn("2 Minuten starten", "timer(120)")} <span id="round"></span>
+<p><label>Schuldner ${field("debtor", "Name")}</label> <label>Betrag ${field("debtAmount", "Denare")}</label></p>
+${btn("Eintrag vorlegen", "checkDebt()")}`;
+      }
+      function timer(seconds) {
+        S.rounds[view] = Date.now() + seconds * 1000;
+        save();
+        tick();
+      }
+      function tick() {
+        let a = $("clock");
+        if (a && S.start) {
+          let s = Math.max(0, Math.floor((Date.now() - S.start) / 1000));
+          a.textContent =
+            Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        }
+        let b = $("round"),
+          end = S.rounds[view];
+        if (b && end) {
+          let s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          b.textContent = s
+            ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
+            : "Zeit vorbei";
+        }
+      }
+      setInterval(tick, 500);
+      function checkDebt() {
+        const name = $("debtor")
+          .value.trim()
+          .toUpperCase()
+          .replaceAll("V", "U");
+        const amount = $("debtAmount").value.trim().toUpperCase();
+        if (name !== "LUCIUS" || !["50", "L"].includes(amount))
+          return say(
+            "Prüft die Zeile mit zwei Krügen. Felix braucht den Namen und den dort angeschriebenen Betrag.",
+          );
+        add("items", "receipt");
+        add("ev", "debt");
+        done(2);
+        say("Felix übergibt den Schuldschein: Lucius schuldet ihm 50 Denare.");
+      }
+      function oracle() {
+        if (
+          [0, 1, 2].map((i) => $("g" + i).value).join("|") ===
+          "Dreizack|Eule|Caduceus"
+        ) {
+          add("ev", "oracle");
+          done(3);
+          say("Sibylla: Ich sah Lucius die Drohung in eine Wachstafel ritzen.");
+        } else say("Die Zeichen stimmen noch nicht.");
+      }
+      function delivery() {
+        if (S.flags.cour && has("letter") && $("crate").value === "B") {
+          add("items", "order");
+          add("ev", "delivery");
+          say(
+            "✓ Kiste B zugeordnet. Legt dem Händler den Brief oder den Lieferbeleg vor.",
+          );
+        } else
+          say(
+            !S.flags.cour
+              ? "Der Kuriercode ist noch nicht bestätigt."
+              : !has("letter")
+                ? "Setzt die beiden Papyrusfragmente im Inventar zusammen."
+                : "Vergleicht die Angaben der Kisten mit dem Brief.",
+          );
+      }
+      function feastTask() {
+        const cleared = ev("cap");
+        return `<h3>${ev("empty") ? "✓ Fehlende Geschenke entdeckt" : "Die Festkiste finden"}</h3>
+${
+  ev("empty")
+    ? `<figure class="opened-crate"><img src="assets/festkiste.webp" alt="Eine geöffnete und leere Holzkiste"><figcaption>Alle zwölf Kisten sind leer.</figcaption></figure>`
+    : `<p>Spielt Time’s Up in drei kurzen Runden. Vergleicht danach die zwei Karten mit dem kleinen Siegelzeichen mit den Kistenmarken.</p>
+${btn("60 Sekunden starten", "timer(60)")} <span id="round"></span>
+<p>Tragt die beiden Begriffe ein und tippt auf die Kiste mit dieser Kombination.</p><div class="row"><label>Erstes Siegelzeichen ${field("festSign1", "Begriff")}</label><label>Zweites Siegelzeichen ${field("festSign2", "Begriff")}</label></div>
+<div class="crate-options">${[
+        ["A", "Toga · Thermen", "◕"],
+        ["B", "Toga · Orakel", "◈"],
+        ["C", "Toga · Amphitheater", "▣"],
+        ["D", "Medusa · Orakel", "✦"],
+        ["E", "Saturn · Orakel", "☾"],
+        ["F", "Zyklop · Thermen", "◉"],
+      ]
+        .map(
+          ([letter, name, mark]) =>
+            `<button onclick="checkCrate('${letter}')"><span class="crate-mark" aria-hidden="true">${mark}</span><br>${letter} · ${name}</button>`,
+        )
+        .join("")}</div>
+`
+}
+<h3>${cleared ? "✓ Marcus hat seinen Verdacht zurückgezogen" : "Marcus’ Verdacht prüfen"}</h3>
+${
+  cleared
+    ? ""
+    : `<p>Marcus glaubt, er habe Hermes erkannt. Was sagt die Kappe über die Person aus?</p>
+${S.facts.includes("pileus") ? "<p>Aussage zur Kopfbedeckung gesichert.</p>" : btn("Gast zur Kappe befragen", "inspect(5,1)")}
+${choose("cap", ["Nur Senatoren tragen Kappen", "Auch freie Römer tragen beim Fest den Pileus", "Alle Sklaven sind beim Fest dauerhaft frei"])} ${btn("Marcus konfrontieren", "cap()")}`
+}`;
+      }
+      function checkCrate(letter) {
+        const signs = ["festSign1", "festSign2"]
+          .map((id) => $(id).value.trim().toUpperCase())
+          .sort();
+        if (signs.join("|") !== "ORAKEL|TOGA")
+          return say(
+            "Vergleicht die Karten mit kleinem Siegelzeichen. Gebt die beiden Begriffe ein, die darauf stehen.",
+          );
+        if (letter !== "B")
+          return say(
+            "Die Markierung passt nicht zu beiden Karten mit dem Siegelzeichen.",
+          );
+        flag("feastMatch");
+        inspect(5, 2);
+      }
+      function cap() {
+        if (
+          S.facts.includes("pileus") &&
+          $("cap").value === "Auch freie Römer tragen beim Fest den Pileus"
+        ) {
+          flag("cap");
+          add("ev", "cap");
+          if (ev("empty")) done(5);
+          say(
+            ev("empty")
+              ? "Marcus zieht seine Beschuldigung zurück."
+              : "Marcus zieht seine Beschuldigung zurück. Vergleicht noch die markierten Karten und öffnet die passende Festkiste.",
+          );
+        } else
+          say(
+            !S.facts.includes("pileus")
+              ? "Befragt einen Gast zur Kopfbedeckung."
+              : "Prüft, was die Kappe über den Stand verrät.",
+          );
+      }
+      function markAmount(documentKey) {
+        flag(documentKey === "original" ? "markOriginal" : "markCopy");
+        say(
+          S.flags.markOriginal && S.flags.markCopy
+            ? "Die Summen weichen ab. Rechnet mit Felix’ Auskunft in Denare um."
+            : "Gesamtbetrag markiert. Vergleicht ihn mit dem anderen Beleg.",
+        );
+      }
+      function fraud() {
+        let missing = [
+          ["ledger", "Originalabrechnung"],
+          ["fake", "Aushang"],
+          ["seal", "Siegelabdruck"],
+        ].filter(([k]) => !has(k));
+        if (!S.facts.includes("money"))
+          missing.push(["money", "Felix’ Auskunft zum Wechselkurs"]);
+        if (missing.length)
+          return say("Es fehlt: " + missing.map((x) => x[1]).join(", "));
+        if (!ev("fraud") && !(S.flags.markOriginal && S.flags.markCopy))
+          return say(
+            "Markiert zuerst die beiden Gesamtbeträge in den Belegen.",
+          );
+        let ok = (id, vals) => vals.includes($(id).value.trim().toUpperCase());
+        if (!ok("sum", ["12", "XII"]))
+          return say("Prüft den Originalbetrag in Denaren.");
+        if (!ok("falseSum", ["20", "XX"]))
+          return say("Prüft den Aushang in Denaren.");
+        if (!ok("diff", ["8", "VIII"])) return say("Prüft die Differenz.");
+        add("ev", "fraud");
+        done(6);
+        say(
+          "Der Schreiber bestätigt: Lucius wollte die falsche Liste mit dem Siegel beglaubigen.",
+        );
+      }
+      function hermes() {
+        if (!S.flags.mosaic)
+          return say("Hermes: Entschlüsselt zuerst das Mosaik.");
+        let response;
+        if (selected === "fake" && ev("fraud")) {
+          flag("proofFake");
+          response = "Hermes: Ja! Die Abrechnung beweist den Betrug.";
+        } else if (
+          ["order", "letter"].includes(selected) &&
+          ev("delivery") &&
+          ev("merchant")
+        ) {
+          flag("proofOrder");
+          response = "Hermes: Der Händler bestätigt also den Verkauf. Gut.";
+        } else if (selected === "fake")
+          response = "Hermes: Lasst die Abrechnung zuerst im Archiv prüfen.";
+        else if (["order", "letter"].includes(selected))
+          response = "Hermes: Lasst die Lieferung vom Händler bestätigen.";
+        else
+          response = "Hermes: Das beweist weder den Betrug noch den Verkauf.";
+        const missing = [
+          ["fraud", "Betrug im Archiv nachweisen"],
+          ["delivery", "Lieferung zuordnen"],
+          ["merchant", "Händlerbestätigung einholen"],
+        ].filter(([key]) => !ev(key));
+        if (missing.length)
+          response +=
+            " Offen: " + missing.map(([, label]) => label).join(", ") + ".";
+        selected = "";
+        if (
+          S.flags.proofFake &&
+          S.flags.proofOrder &&
+          ev("fraud") &&
+          ev("delivery") &&
+          ev("merchant")
+        ) {
+          add("items", "confession");
+          add("ev", "hermes");
+          done(7);
+          response +=
+            " Ich versteckte das Siegel, damit Lucius die falsche Liste nicht bestätigen konnte. Ich wollte das Fest retten.";
+        }
+        say(response);
+      }
+      function accuse() {
+        let a = [0, 1, 2, 3, 4, 5].map((i) => $("a" + i).value);
+        if (S.done.length !== 8 || !ev("merchant"))
+          return say(
+            "Noch offen: " +
+              rooms.filter((_, i) => !S.done.includes(i)).join(", ") +
+              (!ev("merchant") ? " · Händlerbestätigung fehlt." : ""),
+          );
+        if (
+          S.done.length === 8 &&
+          ev("merchant") &&
+          a.join("|") ===
+            "Hermes|Lucius|Betrug verhindern|Schulden bezahlen|Original und falsche Abrechnung|Pileus ist kein sicherer Standesbeweis"
+        ) {
+          S.final = true;
+          save();
+          render();
+        } else
+          say(
+            "Die Beweisführung ist noch nicht vollständig. Prüft offene Spuren und eure Auswahl.",
+          );
+      }
+      const mapLocations = [
+        [17, 52],
+        [13, 82],
+        [34, 71],
+        [35, 26],
+        [54, 83],
+        [71, 57],
+        [56, 36],
+        [83, 78],
+      ];
+      function cityMap() {
+        return `<section class="cityMap" aria-label="Karte der Ermittlungsorte">
+          ${backdrop("romkarte")}
+          ${rooms
+            .map((name, i) => {
+              const [x, y] = mapLocations[i];
+              return `<button class="mapPin ${S.done.includes(i) ? "complete" : ""}" style="--x:${x}%;--y:${y}%" onclick="go(${i})">${name}<small>${missionState(i)}</small></button>`;
+            })
+            .join("")}
+        </section>`;
+      }
+      let lastView = null;
+      function render() {
+        if (lastView !== null) {
+          S.drafts[lastView] ??= {};
+          document
+            .querySelectorAll("#app input[id],#app select[id]")
+            .forEach((e) => (S.drafts[lastView][e.id] = e.value));
+        }
+        if (ev("empty") && ev("cap")) done(5);
+        save();
+        $("bar").innerHTML =
+          `<strong>ACTA OCCVLTA ${testMode ? " · TESTMODUS " : ""}${S.team >= 0 ? " / " + teams[S.team] : ""}</strong>${S.team >= 0 ? `<span id="clock" aria-label="Verstrichene Spielzeit" title="Verstrichene Spielzeit"></span> · ${S.coins} Denare · ${S.done.length}/8 ${btn("Karte", "go('map')")}${btn("Ermittlertasche", "openBag()")} ${btn("Journal", "openJournal()")}` : ""}${btn(S.sound ? "Ton an" : "Ton aus", "S.sound=!S.sound;save();render()")}`;
+        let h = "";
+        if (view === "start")
+          h = `<h1>Rettet die Saturnalien!</h1><div class="scene startArt">${backdrop("Tempel_ohne_Zeuge")}</div><p>Rom um 100 n. Chr. · 17. Dezember. Das goldene Siegel des Saturn ist verschwunden. Eine Drohung kündigt das Ende des Festes an. Wählt euer Team.</p><div class="grid">${teams.map((t, i) => btn(t, `S.team=${i};S.start=Date.now();save();go(0);openTask()`, "tile")).join("")}</div>`;
+        else if (view === "map")
+          h = `<h1>Ermittlungsorte</h1>${cityMap()}<p>${btn("Anklage vorbereiten", "go('accuse')", "primary")} ${btn("Nebenfälle", "go('bonus')")}</p>`;
+        else if (view === "accuse")
+          h = S.final
+            ? `<h1>IO SATVRNALIA!</h1><div class="memory finale">${backdrop("siegel")}</div><div class="paper"><h2>Fall gelöst</h2><p>Quintus Fabius: „Ihr habt den Betrug aufgedeckt. Nun können wir das Siegel zurückholen.“</p><p>Hermes: „Danke, dass ihr mir zugehört habt.“</p><p>Bringt euer Fragment zur Lehrkraft. Gemeinsam erkennt ihr den Weg zum Schatz.</p><h1 style="color:#493521">${codes[S.team]}</h1></div>`
+            : `<h1>Die Anklage</h1><p>${S.done.length}/8 Spuren gesichert. Begründet eure Anklage.</p>${[
+                [
+                  "Wer versteckte das Siegel?",
+                  "Hermes",
+                  "Felix",
+                  "Marcus",
+                  "Lucius",
+                ],
+                [
+                  "Wer bedrohte das Fest?",
+                  "Sibylla",
+                  "Lucius",
+                  "Hermes",
+                  "Felix",
+                ],
+                [
+                  "Motiv des Versteckens?",
+                  "Betrug verhindern",
+                  "Geld verdienen",
+                  "Rache",
+                ],
+                [
+                  "Motiv des Betrugs?",
+                  "Schulden bezahlen",
+                  "Tempel bauen",
+                  "Götter besänftigen",
+                ],
+                [
+                  "Beweis für den Betrug?",
+                  "Stoffrest",
+                  "Original und falsche Abrechnung",
+                  "Würfel",
+                ],
+                [
+                  "Warum ist Marcus’ Aussage unsicher?",
+                  "Pileus ist kein sicherer Standesbeweis",
+                  "Marcus ist Senator",
+                  "Kappen sind verboten",
+                ],
+              ]
+                .map(
+                  ([q, ...o], i) => `<label>${q} ${choose("a" + i, o)}</label>`,
+                )
+                .join(
+                  "",
+                )}${btn("Anklage einreichen", "accuse()")}<p role="status">${esc(msg)}</p>`;
+        else if (view === "bonus")
+          h = `<h1>Nebenfälle</h1>${[
+            [
+              "food",
+              "Welche Ware wäre in Rom unmöglich?",
+              ["Oliven", "Tomaten", "Feigen"],
+              "Tomaten",
+            ],
+            [
+              "money",
+              "Wie viele Sesterzen sind drei Denare?",
+              ["6", "12", "24"],
+              "12",
+            ],
+            [
+              "house",
+              "Wo sammelt sich Regenwasser im Atrium?",
+              ["Impluvium", "Caldarium", "Tablinum"],
+              "Impluvium",
+            ],
+            [
+              "slavery",
+              "Was änderte sich beim Fest?",
+              [
+                "Sklaverei endete",
+                "Soziale Regeln wurden zeitweise gelockert",
+                "Alle wurden Senatoren",
+              ],
+              "Soziale Regeln wurden zeitweise gelockert",
+            ],
+            [
+              "logic",
+              "Drei Kisten tragen falsche Schilder: Kerzen, Figuren, Gemischt. Aus welcher zieht ihr zuerst ein Stück, um alle Schilder zu berichtigen?",
+              ["Kerzen", "Figuren", "Gemischt"],
+              "Gemischt",
+            ],
+            [
+              "cipher",
+              "Entschlüsselt den Brief: MVDJVT. Jeder Buchstabe wurde im Alphabet um eine Stelle nach vorn verschoben.",
+              ["MARCUS", "LUCIUS", "HERMES"],
+              "LUCIUS",
+            ],
+          ]
+            .map(
+              ([k, q, o, a], i) =>
+                `<div class="panel"><p>${q}</p>${choose("b" + i, o)} ${btn("Prüfen", `bonus(${i},'${a}')`)} ${S.flags["b" + i] ? "✓" : ""}</div>`,
+            )
+            .join("")}<p>${esc(msg)}</p>`;
+        else h = room(view);
+        $("app").innerHTML =
+          (S.team >= 0
+            ? `<div class='story'><b>AKT ${act() + 1} / V</b> · ${acts[act()]}</div>`
+            : "") +
+          (notice
+            ? `<div class='success' role='status'>${esc(notice)} ${btn("Weiter ermitteln", "go('map')")}</div>`
+            : "") +
+          h +
+          (bagOpen
+            ? `<dialog open class="overlay" aria-label="Ermittlertasche"><section class="bagwindow"><div class="baghead">${btn("Schließen", "closeBag()")}</div>${bag()}</section></dialog>`
+            : modal === "journal"
+              ? panel(
+                  "Ermittlungsjournal",
+                  `<div class="paper"><h2>Gesicherte Aussagen</h2>${S.ev.map((k) => `<p>${evidence[k]}</p>`).join("") || "<p>Die Ermittlungen beginnen.</p>"}<h2>Wissen aus Rom</h2>${S.facts.map((k) => `<p>${facts[k]}</p>`).join("")}</div>
+${ev("debt") ? `<details><summary>Die Taverne vor dem Würfelspiel</summary><div class="memory">${backdrop("Taverne_ohne_Zeuge")}</div></details>` : ""}
+${has("ledger") ? `<details><summary>Das Archiv vor der Befragung</summary><div class="memory">${backdrop("Archiv_ohne_Zeuge")}</div></details>` : ""}`,
+                )
+              : "") +
+          `<footer>V4.1 · Fiktiver Kriminalfall · historischer Rahmen · lokaler Spielstand ${btn("Spielstand löschen", "if(confirm('Wirklich neu beginnen?')){lastView=null;S=fresh();S.drafts={};S.rounds={};save();go('start')}")}</footer>`;
+        lastView = view;
+        Object.entries(S.drafts[view] || {}).forEach(([id, v]) => {
+          if ($(id)) $(id).value = v;
+        });
+        tick();
+      }
+      function bonus(i, a) {
+        if ($("b" + i).value === a) {
+          if (!S.flags["b" + i]) {
+            S.coins += 2;
+            flag("b" + i);
+          }
+          say("Richtig!");
+        } else say("Noch nicht. Schaut in eure Wissensakte.");
+      }
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("#app input[id],#app select[id]")) {
+          S.drafts[view] ??= {};
+          S.drafts[view][e.target.id] = e.target.value;
+          save();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (bagOpen) closeBag();
+          else if (modal || clue) closeDialog();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
