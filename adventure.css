@@ -444,33 +444,28 @@ footer {
     white-space: normal;
   }
 }
-.lamp-search {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+.temple-instruction {
+  margin: 0 0 0.45rem;
+}
+.dark-temple {
   touch-action: none;
-  border: 1px solid #6f563b;
 }
-.lamp-search .backdrop {
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
+.dark-temple::after {
+  content: none;
 }
-#lampShade {
+.temple-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    circle at var(--lamp-x, 12%) var(--lamp-y, 24%),
-    transparent 0 32px,
-    #120e0ad9 88px
+    circle at var(--lamp-x) var(--lamp-y),
+    transparent 0 44px,
+    #100a07eb 92px
   );
 }
-#waxTrace {
-  position: absolute;
-  left: 45%;
-  top: 74%;
-  transform: translate(-50%, -50%);
+.dark-temple:not(.reveal) .spot:not(.illuminated):not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 .reconstructions,
 .crate-options {

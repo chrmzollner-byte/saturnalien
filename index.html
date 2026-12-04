@@ -597,6 +597,7 @@
         clue = "";
         notice = "";
         if (Number.isInteger(v)) flag("visit" + v);
+        if (v === 0) add("items", "lamp");
         render();
         window.scrollTo(0, 0);
       }
@@ -953,15 +954,14 @@
           if (i === 2) add("items", "cloth");
           if (i === 3) {
             add("items", "wax");
-            if (selected === "lamp") {
-              selected = "";
-              modal = "lamp";
-              return say("");
-            } else if (selected === "stylus") {
+            if (selected === "stylus" && ev("threat")) {
               selected = "";
               flag("waxnote");
               t =
                 "Mit dem Griffel tastet ihr die flachen Kratzer ab. Unter der Drohung steht ein älteres Namensfragment: LVCIVS.";
+            } else {
+              if (selected === "lamp") selected = "";
+              return readWax();
             }
           }
           if (i === 4) add("items", "key");
@@ -1052,7 +1052,7 @@
       const hints = [
         [
           "Licht kann Spuren sichtbar machen.",
-          "Wählt die Lampe im Inventar und untersucht die Wachstafel erneut.",
+          "Leuchtet den Tisch ab. Wenn die Wachstafel im Licht liegt, könnt ihr sie untersuchen.",
           "Nehmt den Griffel aus der Taverne mit. Benutzt ihn später an der Wachstafel.",
         ],
         [
@@ -1238,7 +1238,7 @@
       function room(r) {
         let q = "";
         if (r === 0)
-          q = `<p>Aus der Taverne hört ihr Würfel klappern. Auf dem Platz werden Schalen fürs Fest getragen. Nur vor dem Tempel wird es plötzlich still.</p><p>Quintus Fabius: „Das goldene Saturnsiegel ist verschwunden. Lucius spricht von einem Fluch und drängt darauf, Hermes festzusetzen. Der Rat berät schon über die Feier. Seht euch den Sockel an. Und behaltet euren Auftrag für euch.“</p><p>Tippt auf Gegenstände. Wenn ihr etwas benutzen wollt, aktiviert es in der Ermittlertasche und tippt auf das passende Ziel.</p>${btn("Festkalender lesen", "add('facts','fest');add('facts','slavery');say(facts.fest+' '+facts.slavery)")}`;
+          q = `<p>Aus der Taverne hört ihr Würfel klappern. Auf dem Platz werden Schalen fürs Fest getragen. Nur vor dem Tempel wird es plötzlich still.</p><p>Quintus Fabius: „Das goldene Saturnsiegel ist verschwunden. Lucius spricht von einem Fluch und drängt darauf, Hermes festzusetzen. Der Rat berät schon über die Feier. Seht euch den Sockel an. Und behaltet euren Auftrag für euch.“</p><p>Führt das Lampenlicht über den Raum. Was im Licht sichtbar wird, könnt ihr antippen und untersuchen.</p>${btn("Festkalender lesen", "add('facts','fest');add('facts','slavery');say(facts.fest+' '+facts.slavery)")}`;
         if (r === 1) q = streetTask();
         if (r === 2) q = tavernTask();
         if (r === 3)
@@ -1295,16 +1295,19 @@ ${notice && modal === "task" ? `<p class="success">${esc(notice)} ${btn("Weiter 
         msg = "";
         render();
       }
+      let lampPosition = [24, 80];
       function spotBtn(r, i, x, y) {
         const label = spots[r][i],
           used = S.seen[r + "-" + i];
-        return `<button class="spot ${used ? "seen" : ""}" style="left:${x}%;top:${y}%" aria-label="${label}" onclick="inspect(${r},${i})"><span aria-hidden="true">${used ? "✓" : "◇"}</span><small>${label}</small></button>`;
+        return `<button class="spot ${used ? "seen" : ""}" ${r === 0 ? `data-temple-spot="${i}" onfocus="focusTempleSpot(${i})"` : ""} style="left:${x}%;top:${y}%" aria-label="${label}" onclick="inspect(${r},${i})"><span aria-hidden="true">${used ? "✓" : "◇"}</span><small>${label}</small></button>`;
       }
       function sceneRoom(r, q) {
         return `<section class="location">
  <div class="locationHead"><h1>${rooms[r]}</h1><span>${missionState(r)}</span></div>
- <div class="scene ${show ? "reveal" : ""}">
+ ${r === 0 ? '<p class="temple-instruction">Bewegt die Lampe mit der Maus oder dem Finger. Tippt auf eine Stelle, um sie auszuleuchten, und auf die sichtbare Markierung, um sie zu untersuchen.</p>' : ""}
+ <div class="scene ${show ? "reveal" : ""}${r === 0 ? " dark-temple" : ""}" ${r === 0 ? `style="--lamp-x:${lampPosition[0]}%;--lamp-y:${lampPosition[1]}%" onpointermove="moveLamp(event)" onpointerdown="moveLamp(event)"` : ""}>
  ${backdrop(sceneFiles[r])}
+ ${r === 0 ? '<div class="temple-shade" aria-hidden="true"></div>' : ""}
  ${coordinates[r].map(([x, y], i) => (r === 7 && i === 0 ? "" : spotBtn(r, i, x, y))).join("")}
  ${r === 7 ? `<button class="hermes" aria-label="Hermes" onclick="inspect(7,0)"><img src="assets/Hermes.webp" alt=""><span>Hermes</span></button>` : ""}
  </div>
@@ -1315,34 +1318,36 @@ ${notice && modal === "task" ? `<p class="success">${esc(notice)} ${btn("Weiter 
  </div>
  ${show ? `<div class="row searchList">${spots[r].map((name, i) => btn(name, `inspect(${r},${i})`)).join("")}</div>` : ""}
  ${msg && !modal && !bagOpen ? `<aside class="clue" role="status"><div><strong>${esc(clue || "Ermittlung")}</strong><p>${esc(msg)}</p></div>${btn("Schließen", "closeDialog()")}</aside>` : ""}
- ${modal === "news" ? panel("Meldung vom Festmahl", `<div class="dispatch"><img src="assets/Lucius.webp" alt="Priester Lucius"><div><p>Lucius: „Nehmt Hermes fest. Noch vor Sonnenuntergang!“</p><p>Der Schreiber: „Ein Gehilfe wollte den Aushang verbrennen. Ich konnte ihn aufhalten. Prüft die Abrechnungen, solange ihr sie noch habt.“</p></div></div>`) : modal === "task" ? panel(roomActions[r], q) : modal === "lamp" ? panel("Im Licht der Öllampe", lampTask()) : ""}
+ ${modal === "news" ? panel("Meldung vom Festmahl", `<div class="dispatch"><img src="assets/Lucius.webp" alt="Priester Lucius"><div><p>Lucius: „Nehmt Hermes fest. Noch vor Sonnenuntergang!“</p><p>Der Schreiber: „Ein Gehilfe wollte den Aushang verbrennen. Ich konnte ihn aufhalten. Prüft die Abrechnungen, solange ihr sie noch habt.“</p></div></div>`) : modal === "task" ? panel(roomActions[r], q) : ""}
  </section>`;
       }
-      function lampTask() {
-        return `<p>Führt die Lampe über das Bild oder tippt auf eine Stelle. Sucht die eingeritzte Schrift.</p>
-<div class="lamp-search" onpointermove="moveLamp(event)" onpointerdown="moveLamp(event)">
-${backdrop("Tempel_mit_Magistrat")}
-<div id="lampShade" aria-hidden="true"></div>
-<button id="waxTrace" onclick="readWax()" aria-label="Ritzspuren an der Wachstafel lesen" hidden>Ritzspuren lesen</button>
-</div>
-<details><summary>Die Lampe gezielt ausrichten</summary><p>Haltet das Licht flach über die Tafel auf dem Tisch.</p>${btn("Licht auf die Wachstafel richten", "aimLamp()")}</details>`;
-      }
       function moveLamp(event) {
-        const rect = event.currentTarget.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
-        setLamp(x, y);
+        const scene = event.currentTarget;
+        const rect = scene.getBoundingClientRect();
+        setLamp(
+          scene,
+          ((event.clientX - rect.left) / rect.width) * 100,
+          ((event.clientY - rect.top) / rect.height) * 100,
+        );
       }
-      function aimLamp() {
-        setLamp(45, 74);
-        $("waxTrace").focus();
+      function focusTempleSpot(index) {
+        setLamp(
+          document.querySelector(".dark-temple"),
+          ...coordinates[0][index],
+        );
       }
-      function setLamp(x, y) {
-        const shade = $("lampShade");
-        shade.style.setProperty("--lamp-x", x + "%");
-        shade.style.setProperty("--lamp-y", y + "%");
-        if (Math.abs(x - 45) < 10 && Math.abs(y - 74) < 12)
-          $("waxTrace").hidden = false;
+      function setLamp(scene, x, y) {
+        lampPosition = [x, y];
+        scene.style.setProperty("--lamp-x", x + "%");
+        scene.style.setProperty("--lamp-y", y + "%");
+        for (const spot of scene.querySelectorAll("[data-temple-spot]")) {
+          const [sx, sy] = coordinates[0][Number(spot.dataset.templeSpot)];
+          const distance = Math.hypot(
+            ((sx - x) * scene.clientWidth) / 100,
+            ((sy - y) * scene.clientHeight) / 100,
+          );
+          spot.classList.toggle("illuminated", distance <= 54);
+        }
       }
       function readWax() {
         modal = "";
@@ -1777,7 +1782,9 @@ ${ev("debt") ? `<details><summary>Die Taverne vor dem Würfelspiel</summary><div
 ${has("ledger") ? `<details><summary>Das Archiv vor der Befragung</summary><div class="memory">${backdrop("Archiv_ohne_Zeuge")}</div></details>` : ""}`,
                 )
               : "") +
-          `<footer>V4.1 · Fiktiver Kriminalfall · historischer Rahmen · lokaler Spielstand ${btn("Spielstand löschen", "if(confirm('Wirklich neu beginnen?')){lastView=null;S=fresh();S.drafts={};S.rounds={};save();go('start')}")}</footer>`;
+          `<footer>V4.2 · Fiktiver Kriminalfall · historischer Rahmen · lokaler Spielstand ${btn("Spielstand löschen", "if(confirm('Wirklich neu beginnen?')){lastView=null;S=fresh();S.drafts={};S.rounds={};save();go('start')}")}</footer>`;
+        const temple = document.querySelector(".dark-temple");
+        if (temple) setLamp(temple, ...lampPosition);
         lastView = view;
         Object.entries(S.drafts[view] || {}).forEach(([id, v]) => {
           if ($(id)) $(id).value = v;
